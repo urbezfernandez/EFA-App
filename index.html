@@ -537,7 +537,20 @@
     align-items: flex-start;
     gap: 12px;
     transition: border-color 0.15s, background 0.15s;
-    line-height: 1.4;
+    line-height: 1.5;
+    width: 100%;
+    white-space: normal;
+    word-break: break-word;
+    overflow: visible;
+    height: auto;
+    min-height: 0;
+  }
+
+  .option-btn span:last-child {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    word-wrap: break-word;
   }
 
   .option-btn:hover:not(:disabled) {
