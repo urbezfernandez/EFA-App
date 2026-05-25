@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EFA Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0d0f14;
+    --surface:   #161920;
+    --surface2:  #1e2230;
+    --border:    #2a2f3d;
+    --accent:    #4f7cff;
+    --accent2:   #7c5cfc;
+    --gold:      #f5c842;
+    --green:     #3ecf8e;
+    --red:       #f66;
+    --text:      #eef0f6;
+    --muted:     #7a8099;
+    --radius:    14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .brand { font-family: 'Syne', sans-serif; }
+
+  /* ── BACKGROUND GLOW ── */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(79,124,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── AUTH SCREEN ── */
+  #screen-auth {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .auth-box {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .auth-logo {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .auth-logo .brand {
+    font-size: 2.4rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .auth-logo p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+
+  .auth-tabs {
+    display: flex;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 28px;
+    border: 1px solid var(--border);
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all 0.2s;
+  }
+
+  .auth-tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .auth-error {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: rgba(255,102,102,0.1);
+    border: 1px solid rgba(255,102,102,0.3);
+    border-radius: var(--radius-sm);
+    color: var(--red);
+    font-size: 0.85rem;
+    display: none;
+  }
+
+  /* ── MAIN APP ── */
+  #screen-app {
+    flex-direction: column;
+    padding-bottom: 80px;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar .brand {
+    font-size: 1.3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .xp-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(245,200,66,0.12);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gold);
+    font-family: 'Syne', sans-serif;
+  }
+
+  .streak-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* ── TAB CONTENT ── */
+  .tab-content { display: none; flex: 1; padding: 20px; }
+  .tab-content.active { display: block; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    gap: 4px;
+    transition: color 0.2s;
+    position: relative;
+  }
+
+  .nav-item.active { color: var(--accent); }
+
+  .nav-item svg { width: 22px; height: 22px; }
+
+  .nav-item .nav-pip {
+    position: absolute;
+    top: 8px;
+    right: calc(50% - 18px);
+    width: 7px; height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    display: none;
+  }
+  .nav-item.has-review .nav-pip { display: block; }
+
+  /* ── HOME TAB ── */
+  .home-header {
+    margin-bottom: 24px;
+  }
+
+  .home-header h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .home-header p { color: var(--muted); margin-top: 4px; font-size: 0.9rem; }
+
+  /* EFA Ready Score card */
+  .score-card {
+    background: linear-gradient(135deg, rgba(79,124,255,0.15), rgba(124,92,252,0.15));
+    border: 1px solid rgba(79,124,255,0.25);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .score-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(79,124,255,0.2), transparent 70%);
+    pointer-events: none;
+  }
+
+  .score-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .score-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+    margin: 6px 0 4px;
+  }
+
+  .score-band {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .score-bar-wrap {
+    margin-top: 14px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* Module grid */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .module-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .module-card .mod-id {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .module-card .mod-name {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .mod-progress {
+    background: var(--border);
+    border-radius: 3px;
+    height: 4px;
+    overflow: hidden;
+  }
+
+  .mod-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+
+  .mod-stats {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  /* Quick actions */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .quick-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s;
+    color: var(--text);
+  }
+
+  .quick-btn:hover { border-color: var(--accent); }
+
+  .quick-btn .qb-icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .quick-btn .qb-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .quick-btn .qb-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── QUIZ SCREEN ── */
+  .quiz-wrap {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-back {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .quiz-progress-bar {
+    flex: 1;
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+
+  .quiz-counter {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+
+  .question-module-tag {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-size: 1rem;
+    line-height: 1.55;
+    font-weight: 400;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: border-color 0.15s, background 0.15s;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(79,124,255,0.06);
+  }
+
+  .option-btn .opt-letter {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: var(--muted);
+    min-width: 18px;
+    margin-top: 1px;
+  }
+
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(62,207,142,0.08);
+  }
+
+  .option-btn.correct .opt-letter { color: var(--green); }
+
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: rgba(255,102,102,0.08);
+  }
+
+  .option-btn.wrong .opt-letter { color: var(--red); }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* Explanation box */
+  .explanation-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--muted);
+    display: none;
+  }
+
+  .explanation-box.show { display: block; }
+  .explanation-box strong { color: var(--text); font-weight: 500; }
+
+  /* XP toast */
+  .xp-toast {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    background: var(--gold);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border-radius: 20px;
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+
+  .xp-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Next button */
+  .btn-next {
+    width: 100%;
+    padding: 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: none;
+  }
+
+  .btn-next.show { display: block; }
+  .btn-next:hover { background: var(--border); }
+
+  /* Quiz result */
+  .quiz-result {
+    text-align: center;
+    padding: 40px 20px;
+    display: none;
+  }
+
+  .quiz-result.show { display: block; }
+
+  .result-emoji { font-size: 3.5rem; margin-bottom: 16px; }
+
+  .result-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .result-detail { color: var(--muted); margin-bottom: 28px; }
+
+  .result-actions { display: flex; flex-direction: column; gap: 10px; }
+
+  /* ── LOADING ── */
+  .loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    gap: 12px;
+  }
+
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── PERFIL TAB ── */
+  .profile-section { margin-bottom: 24px; }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-box .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .stat-box .stat-lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .module-mastery-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .mastery-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+
+  .mastery-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+
+  .mastery-mod-name { font-size: 0.85rem; font-weight: 500; }
+  .mastery-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .mastery-bar {
+    background: var(--border);
+    border-radius: 3px;
+    height: 5px;
+    overflow: hidden;
+  }
+
+  .mastery-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+
+  .btn-logout {
+    width: 100%;
+    padding: 13px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--red);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 10px;
+  }
+
+  .btn-logout:hover { background: rgba(255,102,102,0.08); }
+
+  /* ── MODULE SELECT ── */
+  .module-select-screen { display: none; }
+  .module-select-screen.active { display: flex; flex-direction: column; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .module-list { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+  .module-list-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.2s;
+  }
+
+  .module-list-item:hover { border-color: var(--accent); }
+
+  .mod-badge {
+    background: rgba(79,124,255,0.15);
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .mod-info { flex: 1; }
+  .mod-info .mod-name { font-size: 0.9rem; font-weight: 500; }
+  .mod-info .mod-count { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  .mod-arrow { color: var(--muted); font-size: 1.1rem; }
+
+  /* Responsive */
+  @media (min-width: 500px) {
+    .module-grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- XP Toast -->
+<div class="xp-toast" id="xp-toast">+10 XP</div>
+
+<!-- ══════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════ -->
+<div class="screen active" id="screen-auth">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="brand">EFA Prep</div>
+      <p>Prepara tu certificación EFA</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Entrar</button>
+      <button class="auth-tab" onclick="switchTab('register')">Registrarse</button>
+    </div>
+
+    <!-- Login -->
+    <div id="form-login">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="tu@email.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn-primary" onclick="doLogin()" id="btn-login">Entrar</button>
+    </div>
+
+    <!-- Register -->
+    <div id="form-register" style="display:none">
+      <div class="form-group">
+        <label>Nombre</label>
+        <input type="text" id="reg-name" placeholder="Tu nombre">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="tu@email.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+      </div>
+      <button class="btn-primary" onclick="doRegister()" id="btn-register">Crear cuenta</button>
+    </div>
+
+    <div class="auth-error" id="auth-error"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN APP SCREEN
+══════════════════════════════════════ -->
+<div class="screen" id="screen-app">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="brand">EFA Prep</div>
+    <div class="topbar-right">
+      <div class="streak-badge">🔥 <span id="streak-count">0</span></div>
+      <div class="xp-badge">⚡ <span id="xp-count">0</span></div>
+    </div>
+  </div>
+
+  <!-- ── HOME TAB ── -->
+  <div class="tab-content active" id="tab-home">
+    <div class="home-header">
+      <h2>Hola, <span id="username-display">compañero</span> 👋</h2>
+      <p>Sigue estudiando para el EFA</p>
+    </div>
+
+    <!-- EFA Ready Score -->
+    <div class="score-card">
+      <div class="score-label">EFA Ready Score</div>
+      <div class="score-value" id="home-score">0%</div>
+      <div class="score-band" id="home-band">Empieza a estudiar para ver tu progreso</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" id="home-score-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="section-title">Acción rápida</div>
+    <div class="quick-actions">
+      <button class="quick-btn" onclick="showModuleSelect('learn')">
+        <div class="qb-icon">📖</div>
+        <div class="qb-title">Aprender</div>
+        <div class="qb-sub">Practica por módulo</div>
+      </button>
+      <button class="quick-btn" onclick="switchNav('examen')">
+        <div class="qb-icon">📝</div>
+        <div class="qb-title">Examen</div>
+        <div class="qb-sub">Simula el EFA</div>
+      </button>
+    </div>
+
+    <!-- Module grid -->
+    <div class="section-title">Módulos</div>
+    <div class="module-grid" id="module-grid">
+      <div class="loading-spinner"><div class="spinner"></div></div>
+    </div>
+  </div>
+
+  <!-- ── APRENDER TAB (quiz) ── -->
+  <div class="tab-content" id="tab-aprender">
+    <div class="quiz-wrap" id="quiz-container">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- ── EXAMEN TAB ── -->
+  <div class="tab-content" id="tab-examen">
+    <div class="home-header">
+      <h2>Examen Blanco</h2>
+      <p>Próximamente — Lot 2</p>
+    </div>
+    <div class="score-card" style="text-align:center;padding:40px 20px;">
+      <div style="font-size:2.5rem;margin-bottom:12px;">🚧</div>
+      <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:8px;">En construcción</div>
+      <div style="color:var(--muted);font-size:0.85rem;">El modo examen llegará en el siguiente paso</div>
+    </div>
+  </div>
+
+  <!-- ── PERFIL TAB ── -->
+  <div class="tab-content" id="tab-perfil">
+    <div class="home-header">
+      <h2>Tu Perfil</h2>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-val" id="prof-xp">0</div>
+        <div class="stat-lbl">XP Total</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="prof-streak">0🔥</div>
+        <div class="stat-lbl">Racha</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="prof-seen">0</div>
+        <div class="stat-lbl">Vistas</div>
+      </div>
+    </div>
+
+    <!-- EFA Ready Score -->
+    <div class="score-card" style="margin-bottom:20px;">
+      <div class="score-label">EFA Ready Score</div>
+      <div class="score-value" id="prof-score">0%</div>
+      <div class="score-band" id="prof-band">Empieza a estudiar</div>
+      <div class="score-bar-wrap">
+        <div class="score-bar-fill" id="prof-score-bar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Module mastery -->
+    <div class="section-title">Dominio por módulo</div>
+    <div class="module-mastery-list" id="mastery-list">
+      <div class="loading-spinner"><div class="spinner"></div></div>
+    </div>
+
+    <button class="btn-logout" onclick="doLogout()">Cerrar sesión</button>
+  </div>
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchNav('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      Inicio
+    </button>
+    <button class="nav-item" id="nav-aprender" onclick="showModuleSelect('learn')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+      </svg>
+      Aprender
+    </button>
+    <button class="nav-item" id="nav-examen" onclick="switchNav('examen')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+      </svg>
+      Examen
+    </button>
+    <button class="nav-item" id="nav-perfil" onclick="switchNav('perfil')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      Perfil
+    </button>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODULE SELECT OVERLAY
+══════════════════════════════════════ -->
+<div class="screen module-select-screen" id="screen-module-select">
+  <div class="page-header">
+    <button class="btn-back" onclick="hideModuleSelect()">← Volver</button>
+    <div class="page-title">Elige un módulo</div>
+  </div>
+  <div class="module-list" id="module-select-list">
+    <!-- Populated by JS -->
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════
+const SUPABASE_URL = 'https://ijzwmlxlwflqyqcjvfsu.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_MKR3ImSbXm7dCnnmEp_rIA_zls8Jx_e';
+
+const MODULES = [
+  { id:'M1',  name:'Instrumentos y Mercados Financieros',  weight:0.26 },
+  { id:'M2',  name:'Fondos y Sociedades de Inversión',     weight:0.08 },
+  { id:'M3',  name:'Gestión de Carteras',                  weight:0.18 },
+  { id:'M4',  name:'Seguros',                              weight:0.06 },
+  { id:'M5',  name:'Planes y Fondos de Pensiones',         weight:0.06 },
+  { id:'M6',  name:'Inversión Inmobiliaria',               weight:0.04 },
+  { id:'M7',  name:'Crédito y Financiación',               weight:0.06 },
+  { id:'M8',  name:'Fiscalidad',                           weight:0.10 },
+  { id:'M9',  name:'Cumplimiento Normativo',               weight:0.06 },
+  { id:'M10', name:'Asesoramiento y Planificación',        weight:0.10 },
+];
+
+const PASS_MARK = 70;
+const XP_CORRECT = 10;
+const XP_REVIEW  = 20;
+const QUESTIONS_PER_SESSION = 10;
+
+// ══════════════════════════════════════
+// SUPABASE HELPERS
+// ══════════════════════════════════════
+let currentUser = null;
+let accessToken = null;
+
+async function sbFetch(path, opts = {}) {
+  const headers = {
+    'apikey': SUPABASE_ANON,
+    'Content-Type': 'application/json',
+    ...(accessToken ? { 'Authorization': `Bearer ${accessToken}` } : {}),
+    ...(opts.headers || {})
+  };
+  const res = await fetch(`${SUPABASE_URL}${path}`, { ...opts, headers });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || err.error_description || `HTTP ${res.status}`);
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function sbAuth(action, body) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/${action}`, {
+    method: 'POST',
+    headers: { 'apikey': SUPABASE_ANON, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error_description || data.msg || 'Error de autenticación');
+  return data;
+}
+
+async function getSession() {
+  // Try localStorage for persisted session
+  const stored = localStorage.getItem('efa_session');
+  if (!stored) return null;
+  try {
+    const session = JSON.parse(stored);
+    // Refresh if needed
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { 'apikey': SUPABASE_ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    });
+    if (!res.ok) { localStorage.removeItem('efa_session'); return null; }
+    const data = await res.json();
+    localStorage.setItem('efa_session', JSON.stringify(data));
+    return data;
+  } catch { return null; }
+}
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+let currentAuthTab = 'login';
+
+function switchTab(tab) {
+  currentAuthTab = tab;
+  document.getElementById('form-login').style.display    = tab === 'login'    ? 'block' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? 'block' : 'none';
+  document.querySelectorAll('.auth-tab').forEach((el, i) => {
+    el.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+  });
+  hideAuthError();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function hideAuthError() {
+  document.getElementById('auth-error').style.display = 'none';
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  if (!email || !pass) return showAuthError('Rellena todos los campos');
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.textContent = 'Entrando...';
+  try {
+    const data = await sbAuth('token?grant_type=password', { email, password: pass });
+    localStorage.setItem('efa_session', JSON.stringify(data));
+    accessToken = data.access_token;
+    currentUser = data.user;
+    await initApp();
+  } catch(e) {
+    showAuthError(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Entrar';
+  }
+}
+
+async function doRegister() {
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass  = document.getElementById('reg-pass').value;
+  if (!name || !email || !pass) return showAuthError('Rellena todos los campos');
+  if (pass.length < 6) return showAuthError('La contraseña debe tener al menos 6 caracteres');
+  const btn = document.getElementById('btn-register');
+  btn.disabled = true; btn.textContent = 'Creando cuenta...';
+  try {
+    const data = await sbAuth('signup', { email, password: pass, data: { username: name } });
+    if (data.access_token) {
+      localStorage.setItem('efa_session', JSON.stringify(data));
+      accessToken = data.access_token;
+      currentUser = data.user;
+      // Update profile username
+      await sbFetch(`/rest/v1/profiles?id=eq.${currentUser.id}`, {
+        method: 'PATCH',
+        headers: { 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ username: name })
+      }).catch(() => {});
+      await initApp();
+    } else {
+      showAuthError('Revisa tu email para confirmar la cuenta');
+    }
+  } catch(e) {
+    showAuthError(e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Crear cuenta';
+  }
+}
+
+async function doLogout() {
+  localStorage.removeItem('efa_session');
+  accessToken = null;
+  currentUser = null;
+  showScreen('screen-auth');
+}
+
+// ══════════════════════════════════════
+// SCREENS & NAV
+// ══════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function switchNav(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  document.getElementById(`nav-${tab}`)?.classList.add('active');
+
+  showScreen('screen-app');
+
+  if (tab === 'perfil') loadProfile();
+  if (tab === 'home')   loadHome();
+}
+
+function showModuleSelect(mode) {
+  const list = document.getElementById('module-select-list');
+  list.innerHTML = MODULES.map(m => `
+    <div class="module-list-item" onclick="startLearnSession('${m.id}')">
+      <div class="mod-badge">${m.id}</div>
+      <div class="mod-info">
+        <div class="mod-name">${m.name}</div>
+        <div class="mod-count">Peso examen: ${Math.round(m.weight*100)}%</div>
+      </div>
+      <div class="mod-arrow">›</div>
+    </div>
+  `).join('');
+  showScreen('screen-module-select');
+}
+
+function hideModuleSelect() {
+  showScreen('screen-app');
+}
+
+// ══════════════════════════════════════
+// INIT APP
+// ══════════════════════════════════════
+async function initApp() {
+  showScreen('screen-app');
+  switchNav('home');
+  await loadHome();
+}
+
+// ══════════════════════════════════════
+// HOME
+// ══════════════════════════════════════
+async function loadHome() {
+  // Username
+  const profile = await sbFetch(`/rest/v1/profiles?id=eq.${currentUser.id}&select=username,total_xp,streak_days`)
+    .catch(() => null);
+  const prof = profile?.[0];
+  const username = prof?.username || currentUser.user_metadata?.username || 'compañero';
+  document.getElementById('username-display').textContent = username;
+  document.getElementById('xp-count').textContent = prof?.total_xp ?? 0;
+  document.getElementById('streak-count').textContent = prof?.streak_days ?? 0;
+
+  // Module grid
+  await loadModuleGrid();
+
+  // EFA Ready Score
+  await loadReadyScore();
+}
+
+async function loadModuleGrid() {
+  const grid = document.getElementById('module-grid');
+  grid.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+
+  // Get progress per module
+  const progress = await sbFetch(
+    `/rest/v1/user_progress?user_id=eq.${currentUser.id}&select=question_id,times_seen,times_correct`
+  ).catch(() => []);
+
+  // Get question counts per module from questions table
+  const counts = await sbFetch(`/rest/v1/questions?select=module_id&user_id=not.is.null`)
+    .catch(() => null);
+
+  // Build module stats from progress
+  const modStats = {};
+  MODULES.forEach(m => { modStats[m.id] = { seen: 0, correct: 0 }; });
+
+  (progress || []).forEach(p => {
+    const modId = p.question_id.split('_')[0];
+    if (modStats[modId]) {
+      modStats[modId].seen++;
+      if (p.times_correct > 0) modStats[modId].correct++;
+    }
+  });
+
+  // Question totals
+  const totals = { M1:527,M2:73,M3:58,M4:40,M5:41,M6:49,M7:34,M8:84,M9:72,M10:60 };
+
+  grid.innerHTML = MODULES.map(m => {
+    const st = modStats[m.id];
+    const total = totals[m.id] || 0;
+    const pct = st.seen > 0 ? Math.round((st.correct / st.seen) * 100) : 0;
+    const coverage = total > 0 ? Math.round((st.seen / total) * 100) : 0;
+    return `
+      <div class="module-card" onclick="startLearnSession('${m.id}')">
+        <div class="mod-id">${m.id}</div>
+        <div class="mod-name">${m.name}</div>
+        <div class="mod-progress">
+          <div class="mod-progress-fill" style="width:${coverage}%"></div>
+        </div>
+        <div class="mod-stats">
+          <span>${st.seen}/${total} vistas</span>
+          <span>${pct}% acierto</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function loadReadyScore() {
+  try {
+    const res = await sbFetch(`/rest/v1/rpc/get_efa_ready_score`, {
+      method: 'POST',
+      body: JSON.stringify({ p_user_id: currentUser.id })
+    });
+    const score = Math.round((res || 0) * 100);
+    const band = score < 30 ? 'Frágil — empieza a estudiar'
+               : score < 50 ? 'Iniciado — sigue practicando'
+               : score < 70 ? 'En camino — casi listo'
+               : score < 85 ? 'Sólido — buen nivel'
+               : '¡Listo para el EFA! 🎉';
+    document.getElementById('home-score').textContent = score + '%';
+    document.getElementById('home-band').textContent = band;
+    document.getElementById('home-score-bar').style.width = score + '%';
+  } catch(e) {
+    console.warn('Score error', e);
+  }
+}
+
+// ══════════════════════════════════════
+// QUIZ / APRENDER
+// ══════════════════════════════════════
+let quiz = {
+  questions: [],
+  index: 0,
+  correct: 0,
+  answered: false,
+  moduleId: null,
+};
+
+async function startLearnSession(moduleId) {
+  hideModuleSelect();
+  switchNav('aprender');
+
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><span>Cargando preguntas...</span></div>';
+
+  try {
+    // Fetch questions for this module, shuffled, limit to session size
+    const questions = await sbFetch(
+      `/rest/v1/questions?module_id=eq.${moduleId}&select=id,module_id,module_name,question,option_a,option_b,option_c,option_d,correct_answer,explanation&limit=200`
+    );
+
+    if (!questions || questions.length === 0) {
+      container.innerHTML = '<div class="loading-spinner"><span>No hay preguntas disponibles</span></div>';
+      return;
+    }
+
+    // Shuffle and take first N
+    const shuffled = questions.sort(() => Math.random() - 0.5).slice(0, QUESTIONS_PER_SESSION);
+
+    quiz = { questions: shuffled, index: 0, correct: 0, answered: false, moduleId };
+    renderQuestion();
+  } catch(e) {
+    container.innerHTML = `<div class="loading-spinner"><span>Error: ${e.message}</span></div>`;
+  }
+}
+
+function renderQuestion() {
+  const q = quiz.questions[quiz.index];
+  const container = document.getElementById('quiz-container');
+  const total = quiz.questions.length;
+  const pct = Math.round((quiz.index / total) * 100);
+
+  const opts = [
+    { letter:'a', text: q.option_a },
+    { letter:'b', text: q.option_b },
+    { letter:'c', text: q.option_c },
+    { letter:'d', text: q.option_d },
+  ].filter(o => o.text);
+
+  container.innerHTML = `
+    <div class="quiz-wrap">
+      <div class="quiz-header">
+        <button class="quiz-back" onclick="switchNav('home')">← Salir</button>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" style="width:${pct}%"></div>
+        </div>
+        <div class="quiz-counter">${quiz.index + 1}/${total}</div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-module-tag">${q.module_id} — ${q.module_name}</div>
+        <div class="question-text">${q.question}</div>
+      </div>
+
+      <div class="options-list" id="options-list">
+        ${opts.map(o => `
+          <button class="option-btn" id="opt-${o.letter}" onclick="selectAnswer('${o.letter}', '${q.correct_answer}', '${q.id}')">
+            <span class="opt-letter">${o.letter.toUpperCase()}</span>
+            <span>${o.text}</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="explanation-box" id="explanation-box">
+        <strong>Explicación:</strong> ${q.explanation || 'No hay explicación disponible.'}
+      </div>
+
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+        ${quiz.index + 1 < total ? 'Siguiente →' : 'Ver resultado'}
+      </button>
+    </div>
+  `;
+}
+
+async function selectAnswer(selected, correct, questionId) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+
+  const isCorrect = selected === correct;
+  if (isCorrect) quiz.correct++;
+
+  // Highlight options
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.disabled = true;
+    const letter = btn.id.replace('opt-', '');
+    if (letter === correct) btn.classList.add('correct');
+    else if (letter === selected && !isCorrect) btn.classList.add('wrong');
+  });
+
+  // Show explanation
+  document.getElementById('explanation-box').classList.add('show');
+
+  // Show next button
+  document.getElementById('btn-next').classList.add('show');
+
+  // XP + save progress (non-blocking)
+  if (isCorrect) showXpToast('+' + XP_CORRECT + ' XP');
+  saveProgress(questionId, isCorrect).catch(console.warn);
+}
+
+async function saveProgress(questionId, isCorrect) {
+  // Upsert user_progress
+  const existing = await sbFetch(
+    `/rest/v1/user_progress?user_id=eq.${currentUser.id}&question_id=eq.${questionId}&select=id,times_seen,times_correct,easiness_factor,interval_days,repetitions,xp_earned`
+  ).catch(() => []);
+
+  const prev = existing?.[0];
+  const timesSeen    = (prev?.times_seen    || 0) + 1;
+  const timesCorrect = (prev?.times_correct || 0) + (isCorrect ? 1 : 0);
+
+  // SM-2 calculation
+  let ef  = prev?.easiness_factor || 2.5;
+  let rep = prev?.repetitions || 0;
+  let interval = prev?.interval_days || 0;
+
+  if (isCorrect) {
+    const q = 5; // perfect recall
+    ef = Math.max(1.3, ef + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+    if (rep === 0)      interval = 1;
+    else if (rep === 1) interval = 6;
+    else                interval = Math.round(interval * ef);
+    rep++;
+  } else {
+    rep = 0;
+    interval = 1;
+  }
+
+  const nextReview = new Date();
+  nextReview.setDate(nextReview.getDate() + interval);
+
+  const xpEarned = (prev?.xp_earned || 0) + (isCorrect ? XP_CORRECT : 0);
+
+  const payload = {
+    user_id: currentUser.id,
+    question_id: questionId,
+    times_seen: timesSeen,
+    times_correct: timesCorrect,
+    last_result: isCorrect ? 'correct' : 'incorrect',
+    last_seen_at: new Date().toISOString(),
+    easiness_factor: ef,
+    interval_days: interval,
+    repetitions: rep,
+    next_review_at: nextReview.toISOString(),
+    xp_earned: xpEarned,
+    updated_at: new Date().toISOString(),
+  };
+
+  await sbFetch(`/rest/v1/user_progress`, {
+    method: 'POST',
+    headers: { 'Prefer': 'resolution=merge-duplicates' },
+    body: JSON.stringify(payload)
+  });
+
+  // Update total XP in profiles
+  if (isCorrect) {
+    const profRes = await sbFetch(`/rest/v1/profiles?id=eq.${currentUser.id}&select=total_xp`).catch(() => []);
+    const totalXp = ((profRes?.[0]?.total_xp) || 0) + XP_CORRECT;
+    await sbFetch(`/rest/v1/profiles?id=eq.${currentUser.id}`, {
+      method: 'PATCH',
+      headers: { 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ total_xp: totalXp, last_study: new Date().toISOString().slice(0,10) })
+    });
+    document.getElementById('xp-count').textContent = totalXp;
+  }
+}
+
+function nextQuestion() {
+  quiz.index++;
+  quiz.answered = false;
+
+  if (quiz.index >= quiz.questions.length) {
+    showQuizResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showQuizResult() {
+  const total = quiz.questions.length;
+  const pct   = Math.round((quiz.correct / total) * 100);
+  const emoji = pct >= 80 ? '🎉' : pct >= 60 ? '💪' : '📚';
+
+  document.getElementById('quiz-container').innerHTML = `
+    <div class="quiz-wrap">
+      <div class="quiz-result show">
+        <div class="result-emoji">${emoji}</div>
+        <div class="result-score">${pct}%</div>
+        <div class="result-detail">${quiz.correct} de ${total} correctas</div>
+        <div class="result-actions">
+          <button class="btn-primary" onclick="startLearnSession('${quiz.moduleId}')">Repetir módulo</button>
+          <button class="btn-next show" style="margin-top:0" onclick="showModuleSelect('learn')">Cambiar módulo</button>
+          <button class="btn-next show" style="margin-top:0" onclick="switchNav('home')">Volver al inicio</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════
+async function loadProfile() {
+  const profRes = await sbFetch(
+    `/rest/v1/profiles?id=eq.${currentUser.id}&select=username,total_xp,streak_days`
+  ).catch(() => []);
+  const prof = profRes?.[0] || {};
+
+  document.getElementById('prof-xp').textContent     = prof.total_xp    || 0;
+  document.getElementById('prof-streak').textContent = (prof.streak_days || 0) + '🔥';
+
+  // Total seen
+  const progressRes = await sbFetch(
+    `/rest/v1/user_progress?user_id=eq.${currentUser.id}&select=question_id,times_correct`
+  ).catch(() => []);
+  document.getElementById('prof-seen').textContent = progressRes?.length || 0;
+
+  // EFA Ready Score
+  try {
+    const score = await sbFetch(`/rest/v1/rpc/get_efa_ready_score`, {
+      method: 'POST',
+      body: JSON.stringify({ p_user_id: currentUser.id })
+    });
+    const s = Math.round((score || 0) * 100);
+    const band = s < 30 ? 'Frágil' : s < 50 ? 'Iniciado' : s < 70 ? 'En camino' : s < 85 ? 'Sólido' : '¡Listo!';
+    document.getElementById('prof-score').textContent = s + '%';
+    document.getElementById('prof-band').textContent = band;
+    document.getElementById('prof-score-bar').style.width = s + '%';
+  } catch {}
+
+  // Module mastery
+  const totals = { M1:527,M2:73,M3:58,M4:40,M5:41,M6:49,M7:34,M8:84,M9:72,M10:60 };
+  const modStats = {};
+  MODULES.forEach(m => { modStats[m.id] = { seen:0, correct:0 }; });
+  (progressRes || []).forEach(p => {
+    const mid = p.question_id.split('_')[0];
+    if (modStats[mid]) {
+      modStats[mid].seen++;
+      if (p.times_correct > 0) modStats[mid].correct++;
+    }
+  });
+
+  document.getElementById('mastery-list').innerHTML = MODULES.map(m => {
+    const st  = modStats[m.id];
+    const pct = st.seen > 0 ? Math.round((st.correct / st.seen) * 100) : 0;
+    return `
+      <div class="mastery-row">
+        <div class="mastery-row-top">
+          <span class="mastery-mod-name">${m.id} — ${m.name}</span>
+          <span class="mastery-pct">${pct}%</span>
+        </div>
+        <div class="mastery-bar">
+          <div class="mastery-bar-fill" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════
+function showXpToast(msg) {
+  const t = document.getElementById('xp-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ══════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════
+(async () => {
+  const session = await getSession();
+  if (session?.access_token) {
+    accessToken  = session.access_token;
+    currentUser  = session.user;
+    await initApp();
+  } else {
+    showScreen('screen-auth');
+  }
+})();
+</script>
+</body>
+</html>
